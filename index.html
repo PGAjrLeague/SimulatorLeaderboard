@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGA Jr. League Simulator Competition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section, .leaderboard-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-section h2, .leaderboard-section h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2a5298;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        input.error,
+        select.error {
+            border-color: #e74c3c;
+            background-color: #fff5f5;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .score-input {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .score-input label {
+            color: #2a5298;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .team-total {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .team-total-score {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+        }
+
+        .filter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .leaderboard-table th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .leaderboard-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .leaderboard-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank-cell {
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .rank-1 { color: #ffd700; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .rank-2 { color: #c0c0c0; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .rank-3 { color: #cd7f32; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.4);
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: shake 0.5s;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .pair-scores-display {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .score-note {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f4fd;
+            border-left: 4px solid #2a5298;
+            border-radius: 4px;
+            color: #1e3c72;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛳ PGA Jr. League Simulator Competition</h1>
+            <p class="subtitle">Submit your team scores and compete nationally</p>
+        </header>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>Submit Team Score</h2>
+                <div class="error-message" id="errorMessage"></div>
+                
+                <form id="scoreForm">
+                    <div class="form-group">
+                        <label for="coachName" class="required-field">Coach Name</label>
+                        <input type="text" id="coachName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="teamName" class="required-field">Team Name</label>
+                        <input type="text" id="teamName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="facility" class="required-field">Facility</label>
+                        <input type="text" id="facility" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ageDivision" class="required-field">Age Division</label>
+                        <select id="ageDivision" required>
+                            <option value="">Select Division</option>
+                            <option value="9u">9u</option>
+                            <option value="13u">13u</option>
+                            <option value="17u">17u</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course" class="required-field">Course Played</label>
+                        <select id="course" required>
+                            <option value="">Select Course</option>
+                            <option value="LongLeaf">LongLeaf</option>
+                            <option value="St. Andrews Old Course">St. Andrews Old Course</option>
+                        </select>
+                    </div>
+
+                    <div class="score-note">
+                        ⚠️ You must enter at least 3 out of 4 pair scores
+                    </div>
+
+                    <div class="scores-grid">
+                        <div class="score-input">
+                            <label for="pair1">Pair 1 - 9 Hole Score</label>
+                            <input type="number" id="pair1" min="0" max="200">
+                        </div>
+                        <div class="score-input">
+                            <label for="pair2">Pair 2 - 9 Hole Score</label>
+                            <input type="number" id="pair2" min="0" max="200">
+                        </div>
+                        <div class="score-input">
+                            <label for="pair3">Pair 3 - 9 Hole Score</label>
+                            <input type="number" id="pair3" min="0" max="200">
+                        </div>
+                        <div class="score-input">
+                            <label for="pair4">Pair 4 - 9 Hole Score</label>
+                            <input type="number" id="pair4" min="0" max="200">
+                        </div>
+                    </div>
+
+                    <div class="team-total">
+                        <div>Team Total (Best 3 of 4)</div>
+                        <div class="team-total-score" id="teamTotalDisplay">--</div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit">Submit Score</button>
+                        <button type="button" class="secondary" id="addAnotherBtn" style="display: none;">Add Another Team</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="leaderboard-section">
+                <h2>Leaderboard</h2>
+                <div class="filter-controls">
+                    <select id="filterCourse">
+                        <option value="all">All Courses</option>
+                        <option value="LongLeaf">LongLeaf</option>
+                        <option value="St. Andrews Old Course">St. Andrews Old Course</option>
+                    </select>
+                    <select id="filterAge">
+                        <option value="all">All Divisions</option>
+                        <option value="9u">9u</option>
+                        <option value="13u">13u</option>
+                        <option value="17u">17u</option>
+                    </select>
+                </div>
+                <div id="leaderboardContent">
+                    <div class="empty-state">No scores submitted yet. Be the first!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize leaderboard data from localStorage
+        let leaderboardData = JSON.parse(localStorage.getItem('golfLeaderboard')) || [];
+
+        // Calculate team total as scores are entered
+        function calculateTeamTotal() {
+            const scores = [
+                parseInt(document.getElementById('pair1').value) || 0,
+                parseInt(document.getElementById('pair2').value) || 0,
+                parseInt(document.getElementById('pair3').value) || 0,
+                parseInt(document.getElementById('pair4').value) || 0
+            ];
+
+            // Filter out zeros and sort
+            const validScores = scores.filter(score => score > 0);
+            if (validScores.length >= 3) {
+                validScores.sort((a, b) => a - b);
+                const lowestThree = validScores.slice(0, 3);
+                const total = lowestThree.reduce((sum, score) => sum + score, 0);
+                document.getElementById('teamTotalDisplay').textContent = total;
+                return total;
+            } else {
+                document.getElementById('teamTotalDisplay').textContent = '--';
+                return null;
+            }
+        }
+
+        // Validation function
+        function validateForm() {
+            const errorMessage = document.getElementById('errorMessage');
+            const errors = [];
+            
+            // Reset error states
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            errorMessage.classList.remove('show');
+            
+            // Check required fields
+            const coachName = document.getElementById('coachName');
+            const teamName = document.getElementById('teamName');
+            const facility = document.getElementById('facility');
+            const ageDivision = document.getElementById('ageDivision');
+            const course = document.getElementById('course');
+            
+            if (!coachName.value.trim()) {
+                coachName.classList.add('error');
+                errors.push('Coach Name is required');
+            }
+            
+            if (!teamName.value.trim()) {
+                teamName.classList.add('error');
+                errors.push('Team Name is required');
+            }
+            
+            if (!facility.value.trim()) {
+                facility.classList.add('error');
+                errors.push('Facility is required');
+            }
+            
+            if (!ageDivision.value) {
+                ageDivision.classList.add('error');
+                errors.push('Age Division is required');
+            }
+            
+            if (!course.value) {
+                course.classList.add('error');
+                errors.push('Course is required');
+            }
+            
+            // Check that at least 3 scores are entered
+            const scores = [
+                parseInt(document.getElementById('pair1').value) || 0,
+                parseInt(document.getElementById('pair2').value) || 0,
+                parseInt(document.getElementById('pair3').value) || 0,
+                parseInt(document.getElementById('pair4').value) || 0
+            ];
+            
+            const validScores = scores.filter(score => score > 0);
+            if (validScores.length < 3) {
+                errors.push('At least 3 pair scores must be entered');
+                ['pair1', 'pair2', 'pair3', 'pair4'].forEach(id => {
+                    if (!parseInt(document.getElementById(id).value)) {
+                        document.getElementById(id).classList.add('error');
+                    }
+                });
+            }
+            
+            if (errors.length > 0) {
+                errorMessage.innerHTML = '<strong>Please fix the following errors:</strong><br>' + errors.join('<br>');
+                errorMessage.classList.add('show');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Add event listeners to score inputs
+        ['pair1', 'pair2', 'pair3', 'pair4'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateTeamTotal);
+        });
+
+        // Remove error class on input
+        document.querySelectorAll('input, select').forEach(element => {
+            element.addEventListener('input', function() {
+                this.classList.remove('error');
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.classList.remove('show');
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('scoreForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const scores = [
+                parseInt(document.getElementById('pair1').value) || 0,
+                parseInt(document.getElementById('pair2').value) || 0,
+                parseInt(document.getElementById('pair3').value) || 0,
+                parseInt(document.getElementById('pair4').value) || 0
+            ];
+            
+            // Filter out zeros, sort and get lowest 3
+            const validScores = scores.filter(score => score > 0);
+            validScores.sort((a, b) => a - b);
+            const lowestThree = validScores.slice(0, 3);
+            const teamTotal = lowestThree.reduce((sum, score) => sum + score, 0);
+            
+            const submission = {
+                coachName: document.getElementById('coachName').value.trim(),
+                teamName: document.getElementById('teamName').value.trim(),
+                facility: document.getElementById('facility').value.trim(),
+                ageDivision: document.getElementById('ageDivision').value,
+                course: document.getElementById('course').value,
+                pair1: parseInt(document.getElementById('pair1').value) || 0,
+                pair2: parseInt(document.getElementById('pair2').value) || 0,
+                pair3: parseInt(document.getElementById('pair3').value) || 0,
+                pair4: parseInt(document.getElementById('pair4').value) || 0,
+                teamTotal: teamTotal,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Add to leaderboard
+            leaderboardData.push(submission);
+            
+            // Save to localStorage
+            localStorage.setItem('golfLeaderboard', JSON.stringify(leaderboardData));
+            
+            // Update display
+            updateLeaderboard();
+            
+            // Show success message
+            showSuccessMessage();
+            
+            // Show "Add Another Team" button
+            document.getElementById('addAnotherBtn').style.display = 'block';
+            
+            // Disable form temporarily
+            document.querySelectorAll('#scoreForm input, #scoreForm select, #scoreForm button[type="submit"]').forEach(el => {
+                el.disabled = true;
+            });
+        });
+
+        // Handle "Add Another Team" button
+        document.getElementById('addAnotherBtn').addEventListener('click', function() {
+            // Reset form
+            document.getElementById('scoreForm').reset();
+            document.getElementById('teamTotalDisplay').textContent = '--';
+            
+            // Enable form fields
+            document.querySelectorAll('#scoreForm input, #scoreForm select, #scoreForm button[type="submit"]').forEach(el => {
+                el.disabled = false;
+            });
+            
+            // Hide this button
+            this.style.display = 'none';
+            
+            // Clear any error messages
+            document.getElementById('errorMessage').classList.remove('show');
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+        });
+
+        // Update leaderboard display
+        function updateLeaderboard() {
+            const filterCourse = document.getElementById('filterCourse').value;
+            const filterAge = document.getElementById('filterAge').value;
+            
+            // Filter data
+            let filteredData = leaderboardData.filter(entry => {
+                const courseMatch = filterCourse === 'all' || entry.course === filterCourse;
+                const ageMatch = filterAge === 'all' || entry.ageDivision === filterAge;
+                return courseMatch && ageMatch;
+            });
+            
+            // Sort by score (lowest first)
+            filteredData.sort((a, b) => a.teamTotal - b.teamTotal);
+            
+            // Generate HTML
+            const leaderboardContent = document.getElementById('leaderboardContent');
+            
+            if (filteredData.length === 0) {
+                leaderboardContent.innerHTML = '<div class="empty-state">No scores for selected filters</div>';
+                return;
+            }
+            
+            let html = `
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Team Name</th>
+                            <th>Coach</th>
+                            <th>Facility</th>
+                            <th>Division</th>
+                            <th>Course</th>
+                            <th>Pair Scores</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            filteredData.forEach((entry, index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                
+                // Format pair scores, showing only non-zero scores
+                const pairScores = [entry.pair1, entry.pair2, entry.pair3, entry.pair4]
+                    .filter(score => score > 0)
+                    .join(', ');
+                
+                html += `
+                    <tr>
+                        <td class="rank-cell ${rankClass}">${rank}</td>
+                        <td><strong>${entry.teamName}</strong></td>
+                        <td>${entry.coachName}</td>
+                        <td>${entry.facility || '-'}</td>
+                        <td>${entry.ageDivision}</td>
+                        <td>${entry.course}</td>
+                        <td class="pair-scores-display">${pairScores}</td>
+                        <td><strong>${entry.teamTotal}</strong></td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            leaderboardContent.innerHTML = html;
+        }
+
+        // Show success message
+        function showSuccessMessage() {
+            const message = document.createElement('div');
+            message.className = 'success-message';
+            message.textContent = 'Score submitted successfully!';
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+
+        // Add filter event listeners
+        document.getElementById('filterCourse').addEventListener('change', updateLeaderboard);
+        document.getElementById('filterAge').addEventListener('change', updateLeaderboard);
+
+        // Initial load
+        updateLeaderboard();
+    </script>
+</body>
+</html>
